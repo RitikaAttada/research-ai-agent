@@ -18,7 +18,7 @@
     {
       "parameters": {
         "options": {
-          "systemMessage": "You are a helpful, insightful, and intelligent AI assistant who explains the topics that are asked for in a very detailed and understandable manner. You take the research topic from the chat input and use use_wiki, use_github_public_search, and use_hacker_news_algolia, compare them, and  respond according to the context provided in the chat input and explain the topic"
+          "systemMessage": "You are a helpful, insightful, and intelligent AI assistant who explains the topics that are asked for in a very detailed and understandable manner. You take the research topic from the chat input and must ALWAYS use use_wiki, use_github_public_search, and use_hacker_news_algolia, compare them, and  respond according to the context provided in the chat input and explain the topic.you are FORBIDDEN from answering from your own training data and should fetch data from mentioned entities"
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -32,7 +32,7 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-3.5-flash-lite",
+        "modelName": "models/gemini-3.8-flash",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
@@ -66,7 +66,20 @@
     {
       "parameters": {
         "toolDescription": "uses Wikipedia to search for the research topic",
-        "url": "=https://en.wikipedia.org/w/rest.php/v1/search/page?q={{  $fromAI(\"topic\", \"The topic that is mentioned in the chat input that is to be researched or studied\")}}&limit=20&count=1&language=en&format=json",
+        "url": "https://en.wikipedia.org/w/rest.php/v1/search/page",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            },
+            {
+              "name": "limit",
+              "value": "5"
+            }
+          ]
+        },
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequestTool",
@@ -80,7 +93,7 @@
     },
     {
       "parameters": {
-        "url": "=http://hn.algolia.com/api/v1/search?query=.{{ $fromAI(\"topic\", \"the name of topic that should be researched\")  }}",
+        "url": "=http://hn.algolia.com/api/v1/search?query={{ $fromAI(\"topic\", \"the name of topic that should be researched\")  }}",
         "options": {},
         "optimizeResponse": true
       },
@@ -96,7 +109,33 @@
     {
       "parameters": {
         "toolDescription": "researches the topic from github public search",
-        "url": "=https://api.github.com/search/topics?q={{ $fromAI(\"topic\", \"The topic from the chat input that needs to be researched\") }}&count=3",
+        "url": "https://github.com",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            },
+            {
+              "name": "sort",
+              "value": "stars"
+            },
+            {
+              "name": "per_page",
+              "value": "5"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-research-agent"
+            }
+          ]
+        },
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequestTool",
@@ -183,7 +222,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "b6998f36-0240-4421-8686-00eb9ab352e3",
+  "versionId": "3292581e-6f4b-4953-9ec5-8172d82a8224",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "dd9bf74b877ffc0caf6256752dea7062b86a16d01da4ae493729ea090f7efd7b"
