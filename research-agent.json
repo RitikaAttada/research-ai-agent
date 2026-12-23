@@ -1,0 +1,194 @@
+{
+  "name": "research-agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -320,
+        -48
+      ],
+      "id": "3fc173e2-6f3e-4dda-88ec-602719a97e47",
+      "name": "When chat message received",
+      "webhookId": "a2019f78-6af0-4b4f-a5c1-a568f8757b7e"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful, insightful, and intelligent AI assistant who explains the topics that are asked for in a very detailed and understandable manner. You take the research topic from the chat input and use use_wiki, use_github_public_search, and use_hacker_news_algolia, compare them, and  respond according to the context provided in the chat input and explain the topic"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -96,
+        -48
+      ],
+      "id": "d93eb18c-7f37-4563-92e8-58f7cf94cd8a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        160
+      ],
+      "id": "5343a317-18ac-40f8-baa3-f076cd10d806",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "y84R9piaM9Q4LBhf",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 7
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        160
+      ],
+      "id": "162c25c0-dd1a-4994-90f7-7398531eb7e4",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "uses Wikipedia to search for the research topic",
+        "url": "=https://en.wikipedia.org/w/rest.php/v1/search/page?q={{  $fromAI(\"topic\", \"The topic that is mentioned in the chat input that is to be researched or studied\")}}&limit=20&count=1&language=en&format=json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        192,
+        160
+      ],
+      "id": "77562b61-f540-4a96-a62d-6b19221e6dd0",
+      "name": "use_wiki"
+    },
+    {
+      "parameters": {
+        "url": "=http://hn.algolia.com/api/v1/search?query=.{{ $fromAI(\"topic\", \"the name of topic that should be researched\")  }}",
+        "options": {},
+        "optimizeResponse": true
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        64,
+        160
+      ],
+      "id": "2a5af903-f7f6-42a9-9125-913a1ea320fd",
+      "name": "use_hacker_news_algolia"
+    },
+    {
+      "parameters": {
+        "toolDescription": "researches the topic from github public search",
+        "url": "=https://api.github.com/search/topics?q={{ $fromAI(\"topic\", \"The topic from the chat input that needs to be researched\") }}&count=3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        304,
+        144
+      ],
+      "id": "3bc64901-3dca-41b2-b9a2-50453e2aeae9",
+      "name": "use_github_public_search"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "use_wiki": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "use_hacker_news_algolia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "use_github_public_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b6998f36-0240-4421-8686-00eb9ab352e3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dd9bf74b877ffc0caf6256752dea7062b86a16d01da4ae493729ea090f7efd7b"
+  },
+  "nodeGroups": [],
+  "id": "KjTfX9BsaovZzHWL",
+  "tags": []
+}
